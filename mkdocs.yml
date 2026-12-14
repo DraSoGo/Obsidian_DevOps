@@ -51,7 +51,15 @@ plugins:
 nav:
   - Home: index.md
   - Basic Knowledge:
-      - Linux: Basic_knowledge/linux.md
-      - Network: Basic_knowledge/network.md
-      - Applications: Basic_knowledge/applications.md
-      - Home Server Runbook: Basic_knowledge/server_nas_command.md
+      - Overview: Basic_knowledge/index.md
+      - Introduction: Basic_knowledge/introduction.md
+      - Linux Basics: Basic_knowledge/linux-basics.md
+      - Networking Basics: Basic_knowledge/networking-basics.md
+      - Applications Basics: Basic_knowledge/applications-basics.md
+      - Source Control Management (SCM): Basic_knowledge/source-control-management.md
+      - Web Server: Basic_knowledge/web-server.md
+      - Database Basics: Basic_knowledge/database-basics.md
+      - Security: Basic_knowledge/security.md
+      - General Prerequisites: Basic_knowledge/general-prerequisites.md
+      - 2 Tier Applications: Basic_knowledge/2-tier-applications.md
+      - Lab Setup: Basic_knowledge/lab-setup.md

@@ -1,48 +1,41 @@
-#linux
-# Linux Fundamentals for DevOps
+# Linux Basics
 
-> [!summary]
-> A practical reference for Linux administration. Learn the filesystem, permissions, processes, services, networking, and shell tools instead of memorizing every command.
+> [!NOTE]
+> A practical Linux reference for DevOps work: the shell, files, editors, users and permissions, packages, and systemd services. Learn the model, not every command.
 
-## Contents
+## Working your way through the CLI
 
-- [[#Linux and the Shell]]
-- [[#Filesystem and Files]]
-- [[#Command-Line Essentials]]
-- [[#Users and Permissions]]
-- [[#Processes and Jobs]]
-- [[#Services and Systemd]]
-- [[#System Resources]]
-- [[#Networking and Remote Access]]
-- [[#Packages and Archives]]
-- [[#Bash Scripting]]
-- [[#Text Processing]]
-- [[#Editors]]
-- [[#Troubleshooting Workflow]]
-- [[#Commands That Require Care]]
+### Why Linux matters for DevOps
 
-## Linux and the Shell
+Most DevOps tooling is built around Linux: Docker started as Linux-only, Ansible needs a Linux control node even when it manages Windows, and the Kubernetes control plane runs only on Linux. The KodeKloud course uses CentOS (the free rebuild of RHEL), so the skills transfer to Red Hat systems and to certifications such as Linux Essentials or LFCS.
+
+> [!NOTE]
+> The course labs give a live terminal plus a quiz portal (multiple-choice and task-based questions, one-hour sessions). Use them to practise every command below before building your own VM lab.
 
 ### Kernel and distributions
 
 Linux is the kernel that manages CPU, memory, disks, networks, processes, and devices. A distribution combines the kernel with system tools, a package manager, repositories, and default configuration. Common server distributions include Ubuntu Server, Debian, Rocky Linux, and AlmaLinux.
 
-```bash
+``` shellscript
 uname -r              # Kernel version
 uname -a              # Kernel and system details
-cat /etc/os-release   # Distribution and version
 ```
+
+To identify the distribution, see *More Linux Commands → Identify the operating system*.
 
 ### Terminal, shell, and prompt
 
-A terminal displays a command-line session. A shell runs inside it and interprets commands.
+A terminal displays a command-line session. A shell runs inside it and interprets commands. Servers rarely have a GUI, so the shell is the main interface.
 
-- `sh`: portable Unix shell interface
-- `bash`: common default on Linux servers
-- `zsh`: interactive shell with extensive customization
-- `fish`: user-friendly interactive shell; not POSIX-compatible
+| **Shell** | **Notes** |
+| --- | --- |
+| `sh` | Bourne shell; portable Unix shell interface, limited features |
+| `csh` / `tcsh` | C shell family |
+| `bash` | Bourne Again Shell; common default on Linux servers; arithmetic, conditionals, arrays |
+| `zsh` | Interactive shell with extensive customization |
+| `fish` | User-friendly interactive shell; not POSIX-compatible |
 
-```bash
+``` shellscript
 echo "$SHELL"            # Login shell
 ps -p $$ -o comm=        # Shell used by this session
 bash --version
@@ -50,12 +43,12 @@ bash --version
 
 A prompt such as `drasogo@server:~$` shows the user, host, current directory, and privilege level. `$` usually means a normal user; `#` means root.
 
-## Filesystem and Files
+### Filesystem layout
 
 Linux uses one directory tree rooted at `/`.
 
-| Path | Purpose |
-|---|---|
+| **Path** | **Purpose** |
+| --- | --- |
 | `/etc` | System and service configuration |
 | `/home` | Normal users' home directories |
 | `/root` | Root user's home directory |
@@ -71,10 +64,11 @@ Paths beginning with `/` are absolute. Relative paths start from the current dir
 
 ### Navigate and inspect
 
-```bash
+``` shellscript
 pwd                         # Current directory
 ls                          # Directory contents
 ls -lah                     # Details, sizes, and hidden files
+tree /home/thor/test_dir    # Directory structure as a tree
 cd /srv/docker/apps         # Absolute path
 cd ..                       # Parent directory
 cd ~                        # Home directory
@@ -84,22 +78,29 @@ Names beginning with `.` are hidden. Use `ls -a` to display them.
 
 ### Create, copy, move, and remove
 
-```bash
-touch notes.txt
-mkdir -p project/config/nginx
+``` shellscript
+touch notes.txt                       # Empty file
+mkdir -p project/config/nginx         # Create the whole tree if missing
 cp source.txt destination.txt
-cp -r source-dir/ destination-dir/
-mv old-name.txt new-name.txt
+cp -r source-dir/ destination-dir/    # -r / -R copies directories recursively
+mv old-name.txt new-name.txt          # Move or rename
 rm file.txt
 rm -r directory/
 ```
 
-> [!danger]
+Write a few lines into a file without an editor; finish input with `Ctrl+D`:
+
+``` shellscript
+cat > new_file.txt
+This is some sample content.
+```
+
+> [!NOTE]
 > `rm` does not use a recycle bin. Check the resolved path before using `rm -r` or `rm -rf`.
 
 ### Read files
 
-```bash
+``` shellscript
 cat file.txt               # Small files
 less file.txt              # Browse large files; press q to quit
 head -n 20 file.txt
@@ -107,13 +108,11 @@ tail -n 20 file.txt
 tail -f /var/log/syslog    # Follow appended lines
 ```
 
-## Command-Line Essentials
-
 ### Redirection and pipes
 
 Processes use standard input (`stdin`), standard output (`stdout`), and standard error (`stderr`).
 
-```bash
+``` shellscript
 command > output.txt       # Replace file with stdout
 command >> output.txt      # Append stdout
 command 2> errors.txt      # Redirect stderr
@@ -124,7 +123,7 @@ ps aux | grep nginx        # Pipe output into another command
 
 ### Search and command lookup
 
-```bash
+``` shellscript
 find /etc -type f -name '*.conf'
 find /var/log -type f -mtime -1
 grep -n 'error' app.log
@@ -136,25 +135,25 @@ whereis nginx              # Binary and manual locations
 
 ### Chaining and exit status
 
-```bash
+``` shellscript
 command1 && command2       # Continue only after success
 command1 || command2       # Run command2 after failure
-command1 ; command2        # Run both
+command1 ; command2        # Run both, in sequence
 echo "$?"                  # Previous exit status
 ```
 
-Exit status `0` means success; a non-zero value indicates an error.
+Exit status `0` means success; a non-zero value indicates an error. Example: `cd new_directory; mkdir www; pwd`.
 
 ### Variables, quoting, and expansion
 
-```bash
+``` shellscript
 NAME="server"
 echo "$NAME"
 env
 export APP_ENV=production
 TODAY=$(date +%F)
 ```
-
+- `echo` prints text or, with `$`, the value of a variable.
 - Double quotes expand variables: `"Hello $USER"`
 - Single quotes preserve literal text: `'Hello $USER'`
 - Wildcards match filenames: `*.log`, `file?.txt`, `[abc]*`
@@ -162,7 +161,7 @@ TODAY=$(date +%F)
 
 Shell configuration commonly lives in `~/.bashrc` or `~/.zshrc`.
 
-```bash
+``` shellscript
 alias ll='ls -lah'
 
 mkcd() {
@@ -174,7 +173,7 @@ source ~/.bashrc
 
 ### History and help
 
-```bash
+``` shellscript
 history
 history | grep docker
 man rsync
@@ -183,33 +182,79 @@ rsync --help
 
 Use `Ctrl+R` to search command history and `!!` to repeat the previous command.
 
-## Users and Permissions
+## VI Editor
+
+### Why vi
+
+`cat` and redirection are fine for a few lines, but configuration files on remote servers need a real editor. `vi` (usually `vim` today) is installed on almost every Linux system, so it is the editor you can always count on over SSH.
+
+``` shellscript
+vi index.html
+```
+
+### Modes
+- **Normal (command) mode**: the default when a file opens. Move, copy, paste, delete, search; you cannot type text.
+- **Insert mode**: press `i` to type text; press `Esc` to return to Normal mode.
+- **Command-line mode**: press `:` in Normal mode to save, quit, or jump to a line.
+
+### Essential keys
+
+| **Action** | **Keys** |
+| --- | --- |
+| Move left / down / up / right | `h` / `j` / `k` / `l` or arrow keys |
+| Scroll up / down half a page | `Ctrl+U` / `Ctrl+D` |
+| Top / bottom of file | `gg` / `G` |
+| Go to line 42 | `:42` |
+| Delete character | `x` |
+| Delete line | `dd` |
+| Copy (yank) / paste line | `yy` / `p` |
+| Undo / redo | `u` / `Ctrl+R` |
+| Search | `/pattern`, then `n` (next) / `N` (previous) |
+| Save (optionally as a new name) | `:w` or `:w filename` |
+| Quit | `:q` |
+| Save and quit | `:wq` or `ZZ` |
+| Quit without saving | `:q!` |
+
+### Nano
+
+A simpler alternative when vi is not required:
+
+``` shellscript
+nano file.txt
+sudo nano /etc/fstab
+```
+- `Ctrl+O`, `Enter`: save
+- `Ctrl+X`: exit
+- `Ctrl+W`: search
+
+## More Linux Commands
 
 ### Users and privilege
 
-```bash
-whoami
-id
+``` shellscript
+whoami                     # Current user name
+id                         # UID, GID, and group memberships
 groups
-sudo command
+su aparna                  # Switch to another user (asks for that user's password)
+ssh aparna@hostname        # Log in remotely as a different user
+sudo command               # Run one command as root
 sudo -i                    # Root shell; exit when finished
 ```
 
-Use `sudo` only where administrative access is required.
+`root` has unrestricted access, so production systems usually block direct root login and give admins `sudo` instead. A normal user gets `Permission denied` on `ls /root`; `sudo ls /root` succeeds for a user with sudo rights. Use `sudo` only where administrative access is required.
 
 ### Permission model
 
 `ls -l` displays permissions for the owner, group, and others. Permissions use `r` (read), `w` (write), and `x` (execute). Numeric values are `r=4`, `w=2`, and `x=1`.
 
-| Mode | Meaning |
-|---|---|
+| **Mode** | **Meaning** |
+| --- | --- |
 | `644` | Owner reads/writes; everyone else reads |
 | `600` | Owner reads/writes; no other access |
 | `755` | Owner writes; everyone can read/execute |
 | `700` | Owner only |
 
-```bash
-chmod 600 ~/.ssh/id_ed25519
+``` shellscript
 chmod 755 deploy.sh
 chmod u+x deploy.sh
 chown user:group file
@@ -217,11 +262,31 @@ sudo chown -R drasogo:drasogo /srv/app
 chgrp devops file
 ```
 
-Avoid `chmod 777`; it grants write access to every local user.
+> [!NOTE]
+> Avoid `chmod 777`; it grants write access to every local user.
 
-## Processes and Jobs
+### Download files
 
-```bash
+``` shellscript
+curl -O http://www.some-site.com/some-file.txt    # Save under the remote file name
+wget http://www.some-site.com/some-file.txt
+```
+
+Useful for fetching RPM packages, binaries, or images that are not in a repository.
+
+### Identify the operating system
+
+Release file names differ per distribution, so use a wildcard:
+
+``` shellscript
+ls /etc/*release*          # e.g. centos-release, os-release, redhat-release
+cat /etc/*release*         # All release details
+cat /etc/os-release        # Standard NAME, VERSION, ID, ID_LIKE fields
+```
+
+### Processes and jobs
+
+``` shellscript
 ps aux
 pgrep -a nginx
 top
@@ -231,9 +296,10 @@ kill -9 PID                # SIGKILL: immediate termination
 pkill process-name
 ```
 
-Use SIGKILL only when a process ignores normal termination because it cannot clean up resources.
+> [!NOTE]
+> Use SIGKILL (`kill -9`) only when a process ignores normal termination, because it cannot clean up resources.
 
-```bash
+``` shellscript
 long-command &             # Start in background
 jobs
 fg %1
@@ -243,14 +309,115 @@ nohup command > app.log 2>&1 &
 
 `Ctrl+C` interrupts a foreground process. `Ctrl+Z` suspends it.
 
-## Services and Systemd
+### System resources
 
-Systemd starts and supervises background programs called services. It also manages timers, mounts, sockets, devices, and other unit types. A service unit describes what to run, when to run it, which user owns the process, and how systemd should respond when it exits.
+Disks and filesystems:
+
+``` shellscript
+lsblk -f
+df -h
+du -sh directory/
+du -h --max-depth=1 /var | sort -h
+mount
+mountpoint /mnt/data
+```
+
+Memory, CPU, and host:
+
+``` shellscript
+free -h
+lscpu
+uptime
+hostnamectl
+date
+timedatectl
+```
+
+## Package Management
+
+### Why package managers
+
+Web servers, databases, and DevOps tools are installed as packages. A package manager downloads software from repositories, resolves dependencies, upgrades it, and records what is installed.
+
+| **Family** | **Low-level tool and format** | **High-level tool** |
+| --- | --- | --- |
+| RHEL, CentOS Stream, Rocky Linux, AlmaLinux, Fedora | `rpm`, `.rpm` | `dnf` (`yum` on older releases, kept as a compatibility command) |
+| Ubuntu, Debian | `dpkg`, `.deb` | `apt` |
+
+### RPM
+
+RPM (Red Hat Package Manager) works with individual `.rpm` files and the local package database, but it does not resolve dependencies from repositories. Installing Ansible with `rpm -i` alone, for example, fails if Python libraries are missing.
+
+``` shellscript
+sudo rpm -i package.rpm          # Install an RPM file
+sudo rpm -U package.rpm          # Install or upgrade an RPM file
+sudo rpm -e package-name         # Remove an installed package
+rpm -q package-name              # Query an installed package
+rpm -qi package-name             # Display package information
+rpm -ql package-name             # List files installed by a package
+rpm -qf /path/to/file            # Find the package that owns a file
+```
+
+### DNF and YUM
+
+DNF is the standard high-level package manager on current Red Hat-based systems. It downloads packages from configured repositories and installs dependencies in the correct order.
+
+``` shellscript
+sudo dnf check-update             # Check for available updates
+sudo dnf upgrade                  # Upgrade installed packages
+sudo dnf install ansible          # Install a package and dependencies
+sudo dnf remove ansible           # Remove a package
+dnf search ansible                # Search enabled repositories
+dnf info ansible                  # Show package information
+dnf list installed                # List installed packages
+sudo dnf autoremove               # Remove unused dependencies
+sudo dnf clean all                # Clear cached repository data
+```
+
+`yum` accepts the same core subcommands (`install`, `remove`, `search`, `update`). Prefer DNF/YUM over `rpm -i` for normal installation because the package manager handles repositories, dependencies, upgrades, and package history.
+
+### Repositories and versions
+
+Repositories are collections of packages on a local or remote server. On RHEL-family systems each repository is defined by a `.repo` file in `/etc/yum.repos.d/` that points to its URL.
+
+``` shellscript
+yum repolist                          # Enabled repositories (base, extras, epel, mysql, ...)
+ls /etc/yum.repos.d/                  # Repository definition files
+yum list ansible                      # Installed/available version and source repo
+yum --showduplicates list ansible     # Every available version
+sudo yum install ansible-2.4.2.0      # Install a specific version
+```
+
+Default repositories often ship older versions (for example Ansible 2.4 while 2.9 exists). Follow the software's documentation to add a newer repository, such as EPEL:
+
+``` shellscript
+sudo yum install https://dl.fedoraproject.org/pub/epel/epel-release-latest-7.noarch.rpm
+```
+
+### Ubuntu and Debian
+
+``` shellscript
+sudo apt update
+apt list --upgradable
+sudo apt upgrade
+sudo apt install package-name
+sudo apt remove package-name
+sudo apt autoremove
+dpkg -l | grep package-name
+sudo dpkg -i package.deb
+sudo apt -f install
+```
+
+## Services
+
+Services are background programs such as web servers, databases, and the Docker daemon. Systemd starts and supervises them: it starts them at boot in the right order, handles dependencies, and restarts them after a crash. It also manages timers, mounts, sockets, devices, and other unit types. Installing a package such as Apache usually registers a service (`httpd`) automatically.
+
+The legacy `service httpd start` still works on many systems, but `systemctl` is the modern interface.
 
 ### Unit file locations
 
-| Path | Purpose |
-|---|---|
+| **Path** | **Purpose** |
+| --- | --- |
 | `/usr/lib/systemd/system/` | Vendor units on RHEL-based distributions |
 | `/lib/systemd/system/` | Vendor units on Debian-based distributions |
 | `/etc/systemd/system/` | Administrator-created units and local overrides |
@@ -258,7 +425,7 @@ Systemd starts and supervises background programs called services. It also manag
 
 Do not edit vendor files directly because package upgrades can replace them. Create custom units under `/etc/systemd/system/` or use an override:
 
-```bash
+``` shellscript
 sudo systemctl edit nginx.service
 systemctl cat nginx.service
 systemctl show nginx.service
@@ -266,9 +433,9 @@ systemctl show nginx.service
 
 ### Anatomy of a service unit
 
-A `.service` file normally contains three sections:
+A `.service` file describes what to run, when to run it, which user owns the process, and how systemd reacts when it exits. It normally has three sections:
 
-```ini
+``` ini
 [Unit]
 Description=Short description of the service
 Documentation=https://example.com/docs
@@ -294,8 +461,8 @@ WantedBy=multi-user.target
 
 #### `[Unit]`: description and ordering
 
-| Directive | Purpose |
-|---|---|
+| **Directive** | **Purpose** |
+| --- | --- |
 | `Description=` | Human-readable name shown by `systemctl status` |
 | `Documentation=` | Documentation URL or manual page |
 | `After=` | Start this unit after the listed units; it does not create a dependency |
@@ -308,8 +475,8 @@ Ordering and dependency are separate concepts. A service that needs the network 
 
 #### `[Service]`: process configuration
 
-| Directive | Purpose |
-|---|---|
+| **Directive** | **Purpose** |
+| --- | --- |
 | `Type=simple` | `ExecStart` is the main foreground process; suitable for many applications |
 | `Type=exec` | Like `simple`, but startup succeeds only after systemd executes the binary |
 | `Type=oneshot` | Run a task and wait for it to finish |
@@ -332,9 +499,9 @@ Keep the application in the foreground. Do not add `&`, use `nohup`, or make a `
 
 #### `[Install]`: enablement
 
-`WantedBy=multi-user.target` tells systemd where to link the unit when you enable it. Enabling configures automatic startup; it does not start the service in the current session unless you add `--now`.
+`WantedBy=multi-user.target` tells systemd where to link the unit when you enable it, so it starts when the system reaches the normal multi-user boot target. Enabling configures automatic startup; it does not start the service in the current session unless you add `--now`.
 
-```bash
+``` shellscript
 sudo systemctl enable my-app.service
 sudo systemctl enable --now my-app.service
 sudo systemctl disable --now my-app.service
@@ -342,11 +509,11 @@ sudo systemctl disable --now my-app.service
 
 ### Build a Python application service
 
-Assume the application is `/opt/my-app/my_app.py` and listens on `127.0.0.1:5000`.
+Assume the application is `/opt/my-app/my_app.py` (a small Flask app) and listens on `127.0.0.1:5000`. Running `/usr/bin/python3 /opt/my-app/my_app.py` by hand works, but a service removes the need to remember paths and adds start at boot and restart on crash.
 
 #### Prepare the application account and files
 
-```bash
+``` shellscript
 sudo useradd --system --home /opt/my-app --shell /usr/sbin/nologin my-app
 sudo mkdir -p /opt/my-app /etc/my-app
 sudo chown -R my-app:my-app /opt/my-app
@@ -355,12 +522,12 @@ sudo chmod 750 /opt/my-app
 
 Store non-secret configuration in `/etc/my-app/my-app.env`:
 
-```ini
+``` ini
 APP_ENV=production
 APP_PORT=5000
 ```
 
-```bash
+``` shellscript
 sudo chown root:my-app /etc/my-app/my-app.env
 sudo chmod 640 /etc/my-app/my-app.env
 ```
@@ -371,7 +538,7 @@ Do not put credentials directly in the unit file because `systemctl cat` exposes
 
 Create `/etc/systemd/system/my-app.service`:
 
-```ini
+``` ini
 [Unit]
 Description=My Python web application
 After=network-online.target
@@ -402,30 +569,24 @@ WantedBy=multi-user.target
 
 `ExecStartPre` and `ExecStartPost` are optional. Their scripts must exist, be executable, and return exit status `0`; otherwise systemd marks the service as failed. Remove either directive when the application does not need it.
 
-> [!note]
+> [!NOTE]
 > Python's built-in development server is suitable for learning and local testing. Use a production WSGI server such as Gunicorn for an Internet-facing application.
 
 #### Validate and start
 
-```bash
+``` shellscript
 sudo systemd-analyze verify /etc/systemd/system/my-app.service
 sudo systemctl daemon-reload
 sudo systemctl enable --now my-app.service
 systemctl status my-app.service
-curl http://127.0.0.1:5000
+curl http://127.0.0.1:5000          # Expect "Hello, World!"
 ```
 
-Run `daemon-reload` after creating or changing any unit file. Restart the service when you need the running process to use the new configuration:
-
-```bash
-sudo systemctl daemon-reload
-sudo systemctl restart my-app.service
-```
+Run `daemon-reload` after creating or changing any unit file, then `systemctl restart` when the running process must pick up the new configuration.
 
 ### Manage services
 
-```bash
-systemctl status my-app.service
+``` shellscript
 systemctl is-active my-app.service
 systemctl is-enabled my-app.service
 sudo systemctl start my-app.service
@@ -443,15 +604,15 @@ Use `reload` only when the unit defines `ExecReload` and the application support
 
 Common `Restart=` values:
 
-| Value | Behavior |
-|---|---|
+| **Value** | **Behavior** |
+| --- | --- |
 | `no` | Do not restart; this is the default |
 | `on-failure` | Restart after errors, signals, or timeouts |
 | `always` | Restart after clean and failed exits |
 
 Prevent a failing application from restarting without limit:
 
-```ini
+``` ini
 [Unit]
 StartLimitIntervalSec=60s
 StartLimitBurst=3
@@ -463,62 +624,62 @@ RestartSec=5s
 
 Resource limits such as `LimitNOFILE=`, `LimitNPROC=`, and `LimitCORE=` raise or lower process limits. Use explicit values based on measured requirements. Settings such as `infinity`, used by services like Docker, are rarely appropriate for a small application.
 
+### Example: the Docker unit
+
+Docker's vendor unit (`/lib/systemd/system/docker.service`) shows the same building blocks on a real daemon:
+
+``` ini
+[Unit]
+Description=Docker Application Container Engine
+BindsTo=containerd.service
+After=network-online.target firewalld.service containerd.service
+Wants=network-online.target
+Requires=docker.socket
+
+[Service]
+Type=notify
+ExecStart=/usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=always
+StartLimitBurst=3
+StartLimitInterval=60s
+LimitNOFILE=infinity
+
+[Install]
+WantedBy=multi-user.target
+```
+
 ### Logs and troubleshooting
 
 Systemd sends service output to the journal unless the unit redirects it elsewhere.
 
-```bash
-journalctl -u my-app.service
+``` shellscript
 journalctl -u my-app.service -n 100 --no-pager
 journalctl -u my-app.service -f
 journalctl -u my-app.service --since today
+journalctl -u my-app.service -b --no-pager     # Current boot only
 journalctl -p err
 ```
 
 If a service fails:
 
-```bash
+``` shellscript
 systemctl status my-app.service --no-pager -l
-journalctl -u my-app.service -b --no-pager
-systemctl cat my-app.service
 systemctl show my-app.service -p User -p Group -p ExecStart -p EnvironmentFiles
-sudo systemd-analyze verify /etc/systemd/system/my-app.service
-sudo -u my-app /usr/bin/python3 /opt/my-app/my_app.py
-sudo ss -lntp | grep ':5000'
+sudo -u my-app /usr/bin/python3 /opt/my-app/my_app.py    # Run it by hand as the service user
+sudo ss -lntp | grep ':5000'                             # Port already in use?
 curl -v http://127.0.0.1:5000
 ```
 
-Check file permissions, executable paths, environment files, port conflicts, and the application's own error output before changing the unit.
+Also re-run `systemctl cat` and `systemd-analyze verify` from above. Check file permissions, executable paths, environment files, port conflicts, and the application's own error output before changing the unit.
 
-## System Resources
+## Further Notes
 
-### Disks and filesystems
+### Networking and remote access
 
-```bash
-lsblk -f
-df -h
-du -sh directory/
-du -h --max-depth=1 /var | sort -h
-mount
-mountpoint /mnt/data
-```
+Interfaces, routes, and connectivity (details in *Networking Basics*):
 
-### Memory, CPU, and host
-
-```bash
-free -h
-lscpu
-uptime
-hostnamectl
-date
-timedatectl
-```
-
-## Networking and Remote Access
-
-### Interfaces, routes, and connectivity
-
-```bash
+``` shellscript
 ip addr
 ip link
 ip route
@@ -531,14 +692,13 @@ ping -c 4 192.168.1.1     # Local gateway
 ping -c 4 1.1.1.1         # Internet without DNS
 ping -c 4 example.com      # Internet with DNS
 curl -I https://example.com
-curl -v http://127.0.0.1:8080
 sudo ss -lntup             # Listening TCP/UDP sockets
 ss -tunap                  # Network connections
 ```
 
-### Firewall
+Firewall (UFW):
 
-```bash
+``` shellscript
 sudo ufw status verbose
 sudo ufw allow 80/tcp
 sudo ufw allow from 192.168.1.0/24 to any port 22 proto tcp
@@ -546,11 +706,12 @@ sudo ufw status numbered
 sudo ufw delete RULE_NUMBER
 ```
 
-Keep the current SSH session open while changing remote firewall access.
+> [!NOTE]
+> Keep the current SSH session open while changing remote firewall access.
 
-### SSH and file transfer
+SSH and file transfer:
 
-```bash
+``` shellscript
 ssh user@server
 ssh-keygen -t ed25519 -C "device-name"
 ssh-copy-id user@server
@@ -559,70 +720,15 @@ scp -r directory/ user@server:/srv/
 rsync -avh --progress source/ user@server:/srv/destination/
 ```
 
-```bash
+``` shellscript
 chmod 700 ~/.ssh
 chmod 600 ~/.ssh/authorized_keys ~/.ssh/id_ed25519
 chmod 644 ~/.ssh/id_ed25519.pub
 ```
 
-## Packages and Archives
-
-### Ubuntu and Debian
-
-```bash
-sudo apt update
-apt list --upgradable
-sudo apt upgrade
-sudo apt install package-name
-sudo apt remove package-name
-sudo apt autoremove
-dpkg -l | grep package-name
-sudo dpkg -i package.deb
-sudo apt -f install
-```
-
-### RHEL, CentOS Stream, Rocky Linux, and AlmaLinux
-
-RPM is the package format used by Red Hat-based distributions. The `rpm` command works with individual `.rpm` files and the local package database, but it does not resolve dependencies from repositories.
-
-```bash
-sudo rpm -i package.rpm          # Install an RPM file
-sudo rpm -U package.rpm          # Install or upgrade an RPM file
-sudo rpm -e package-name         # Remove an installed package
-rpm -q package-name              # Query an installed package
-rpm -qi package-name             # Display package information
-rpm -ql package-name             # List files installed by a package
-rpm -qf /path/to/file            # Find the package that owns a file
-```
-
-DNF is the standard high-level package manager on current Red Hat-based systems. It downloads packages from configured repositories and resolves dependencies. `yum` usually remains available as a compatibility command.
-
-```bash
-sudo dnf check-update             # Check for available updates
-sudo dnf upgrade                  # Upgrade installed packages
-sudo dnf install ansible          # Install a package and dependencies
-sudo dnf remove ansible           # Remove a package
-dnf search ansible                # Search enabled repositories
-dnf info ansible                  # Show package information
-dnf list installed                # List installed packages
-sudo dnf autoremove               # Remove unused dependencies
-sudo dnf clean all                # Clear cached repository data
-```
-
-Equivalent YUM syntax:
-
-```bash
-sudo yum install ansible
-sudo yum remove ansible
-yum search ansible
-sudo yum update
-```
-
-Prefer DNF/YUM over `rpm -i` for normal installation because the package manager handles repositories, dependencies, upgrades, and package history.
-
 ### Archives
 
-```bash
+``` shellscript
 tar -cvf archive.tar directory/
 tar -xvf archive.tar
 tar -czvf archive.tar.gz directory/
@@ -631,11 +737,11 @@ zip -r archive.zip directory/
 unzip archive.zip
 ```
 
-## Bash Scripting
+### Bash scripting
 
-### Minimal safe script
+Minimal safe script:
 
-```bash
+``` shellscript
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -650,13 +756,13 @@ fi
 rsync -avh "$SOURCE/" "$DESTINATION/"
 ```
 
-```bash
+``` shellscript
 chmod +x script.sh
 ./script.sh /source /destination
 ```
 
-| Variable | Meaning |
-|---|---|
+| **Variable** | **Meaning** |
+| --- | --- |
 | `$0` | Script name |
 | `$1`, `$2` | Positional arguments |
 | `$#` | Number of arguments |
@@ -664,7 +770,7 @@ chmod +x script.sh
 | `$?` | Previous exit status |
 | `$$` | Current shell PID |
 
-```bash
+``` shellscript
 if [[ -f "$FILE" ]]; then
   echo "File exists"
 elif [[ -d "$FILE" ]]; then
@@ -684,66 +790,34 @@ done < hosts.txt
 
 Common tests include `-e` (exists), `-f` (file), `-d` (directory), `-r` (readable), `-w` (writable), `-x` (executable), and `-z` (empty string).
 
-## Text Processing
+### Text processing
 
-| Tool | Typical use | Example |
-|---|---|---|
+| **Tool** | **Typical use** | **Example** |
+| --- | --- | --- |
 | `wc` | Count lines, words, or bytes | `wc -l app.log` |
 | `sort` | Sort lines | `sort names.txt` |
-| `uniq` | Count adjacent duplicates | `sort access.log \| uniq -c` |
+| `uniq` | Count adjacent duplicates | sort access.log \| uniq -c |
 | `cut` | Select delimited fields | `cut -d: -f1 /etc/passwd` |
 | `awk` | Select or transform columns | `awk '{print $1}' access.log` |
 | `sed` | Replace or select text | `sed 's/http:/https:/' file` |
-| `xargs` | Build commands from input | `find . -name '*.tmp' -print0 \| xargs -0 rm` |
+| `xargs` | Build commands from input | find . -name '\*.tmp' -print0 \| xargs -0 rm |
 
-```bash
+``` shellscript
 journalctl -u nginx --since today | grep -i error | tail -n 50
 awk '{print $1}' access.log | sort | uniq -c | sort -nr | head
 ```
 
-## Editors
-
-### Nano
-
-```bash
-nano file.txt
-sudo nano /etc/fstab
-```
-
-- `Ctrl+O`, `Enter`: save
-- `Ctrl+X`: exit
-- `Ctrl+W`: search
-
-### Vim essentials
-
-Vim starts in Normal mode. Press `i` to insert text and `Esc` to return to Normal mode.
-
-| Action              | Keys                       |
-| ------------------- | -------------------------- |
-| Save                | `:w`                       |
-| Quit                | `:q`                       |
-| Save and quit       | `:wq` or `ZZ`              |
-| Quit without saving | `:q!`                      |
-| Undo / redo         | `u` / `Ctrl+R`             |
-| Search              | `/pattern`, then `n` / `N` |
-| Go to line          | `:42`                      |
-| Top/bottom          | `gg` / `G`                 |
-| Delete line         | `dd`                       |
-| Copy/paste line     | `yy` / `p`                 |
-
-
-## Troubleshooting Workflow
-
+### Troubleshooting workflow
 1. Define the symptom and when it started.
-2. Inspect current state before changing anything.
-3. Read the relevant logs.
-4. Test one layer at a time.
-5. Make one reversible change.
-6. Repeat the original test and record the result.
+1. Inspect current state before changing anything.
+1. Read the relevant logs.
+1. Test one layer at a time.
+1. Make one reversible change.
+1. Repeat the original test and record the result.
 
-### Service example
+Service example:
 
-```bash
+``` shellscript
 systemctl status nginx
 journalctl -u nginx -n 100 --no-pager
 sudo nginx -t
@@ -751,32 +825,24 @@ sudo ss -lntp | grep ':80'
 curl -I http://127.0.0.1
 ```
 
-### Docker example
+Docker example:
 
-```bash
+``` shellscript
 docker compose ps
 docker compose logs --tail=100
 docker inspect CONTAINER
 curl -v http://127.0.0.1:PORT
 ```
 
-### Network example
+Network example: work outward with `ip addr`, `ip route`, then the three `ping` tests (gateway, `1.1.1.1`, a hostname) from *Networking and remote access* above.
 
-```bash
-ip addr
-ip route
-ping -c 4 192.168.1.1
-ping -c 4 1.1.1.1
-ping -c 4 example.com
-```
+### Commands that require care
 
-## Commands That Require Care
-
-> [!danger]
+> [!NOTE]
 > Inspect variables, wildcards, paths, and current state before running commands that delete data or interrupt services.
 
-| Command | Risk |
-|---|---|
+| **Command** | **Risk** |
+| --- | --- |
 | `rm -rf PATH` | Permanently deletes a directory tree |
 | `chmod -R ... PATH` | Recursively changes permissions |
 | `chown -R ... PATH` | Recursively changes ownership |
@@ -785,11 +851,20 @@ ping -c 4 example.com
 | `sudo command` | Runs with administrative privileges |
 
 Before pressing Enter:
-
 - Expand variables with `printf '%s\n' "$VARIABLE"`.
 - Verify the working directory with `pwd`.
 - Preview paths with `ls -ld`.
 - Use `rsync --dry-run` or another preview option when available.
 - Confirm that a current backup can be restored.
 
-Continue with Git, Docker, CI/CD, infrastructure as code, observability, and cloud platforms. Server-specific commands for this vault are in [[server_nas_command]].
+### Next steps
+
+Continue with Git, Docker, CI/CD, infrastructure as code, observability, and cloud platforms. Server-specific commands for this vault are in the *Server and NAS Commands* note.
+
+## Sources
+- [https://notes.kodekloud.com/docs/DevOps-Pre-Requisite-Course/Linux-Basics/Labs-Introduction](https://notes.kodekloud.com/docs/DevOps-Pre-Requisite-Course/Linux-Basics/Labs-Introduction)
+- [https://notes.kodekloud.com/docs/DevOps-Pre-Requisite-Course/Linux-Basics/Working-your-way-through-the-CLI](https://notes.kodekloud.com/docs/DevOps-Pre-Requisite-Course/Linux-Basics/Working-your-way-through-the-CLI)
+- [https://notes.kodekloud.com/docs/DevOps-Pre-Requisite-Course/Linux-Basics/VI-Editor](https://notes.kodekloud.com/docs/DevOps-Pre-Requisite-Course/Linux-Basics/VI-Editor)
+- [https://notes.kodekloud.com/docs/DevOps-Pre-Requisite-Course/Linux-Basics/More-Linux-Commands](https://notes.kodekloud.com/docs/DevOps-Pre-Requisite-Course/Linux-Basics/More-Linux-Commands)
+- [https://notes.kodekloud.com/docs/DevOps-Pre-Requisite-Course/Linux-Basics/Package-Management](https://notes.kodekloud.com/docs/DevOps-Pre-Requisite-Course/Linux-Basics/Package-Management)
+- [https://notes.kodekloud.com/docs/DevOps-Pre-Requisite-Course/Linux-Basics/Services](https://notes.kodekloud.com/docs/DevOps-Pre-Requisite-Course/Linux-Basics/Services)

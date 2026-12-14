@@ -1,43 +1,49 @@
-# 📘 DevOps Lecture Index
+# DevOps
 
-> [!summary]
-> Topic index for the entire DevOps study — each topic is a major folder that gets filled with notes as the lectures progress.
+> [!NOTE]
+> Index of my DevOps study. Each topic is a page under this one and fills up with notes as the lectures progress. The order follows the KodeKloud DevOps learning path.
 
-## 🗂️ Main-Topic
+## Roadmap
 
-### 🧱 Foundation
-- **[[Basic_knowledge/linux|Basic Knowledge]]** — Linux, Network, Applications, Home Server Runbook
-- **Linux** — *coming soon*
+### 01 · Learn the basics of DevOps, Networking and Application
+- [Basic Knowledge](Basic_knowledge/index.md) — KodeKloud *DevOps Pre-Requisite Course*: Linux, networking, applications, Git, web servers, databases, TLS, YAML/JSON, lab setup
+
+### 02 · Programming and Scripting
 - **Shell Script** — *coming soon*
-- **Git** — *coming soon*
+- **Python** — *coming soon*
+- **Golang** — *coming soon*
 
-### 📦 Container & Orchestration
-- **Docker** — *coming soon*
+### 03 · Version Control
+- **Git** — *coming soon* (basics are in *Basic Knowledge → Source Control Management*)
+
+### 04 · CI/CD
+- **Jenkins** — *coming soon*
+- **GitOps** — *coming soon*
+
+### 05 · Containers
+- *Docker* — *coming soon*
+
+### 06 · Container Orchestration
 - **Kubernetes** — *coming soon*
 - **Helm** — *coming soon*
 - **Istio** — *coming soon*
 
-### ⚙️ CI/CD & Automation
-- **Jenkins** — *coming soon*
-- **GitOps** — *coming soon*
+### 07 · Automation and 08 · Infrastructure as Code
 - **Terraform** — *coming soon*
 
-### 💻 Programming
-- **Python** — *coming soon*
-- **Golang** — *coming soon*
+### 09 · Observability and Monitoring
+- *coming soon*
 
-### 🎓 Career
+### 10 · Career
 - **PCA** — *coming soon*
 - **Interview** — *coming soon*
 
----
+## Progress
 
-## 📌 Current Progress
-
-| Topic | Status | Notes |
-|---|---|---|
-| Basic Knowledge | 🟢 In progress | [[Basic_knowledge/linux|linux]], [[Basic_knowledge/network|network]], [[Basic_knowledge/applications|applications]], [[Basic_knowledge/server_nas_command|server_nas_command]] |
-| Linux | ⚪ Not started | — |
+| **Topic** | **Status** | **Pages** |
+| --- | --- | --- |
+| Basic Knowledge | 🟢 In progress | 11 section pages + Home Server Runbook |
+| Linux (deep dive) | ⚪ Not started | — |
 | Shell Script | ⚪ Not started | — |
 | Git | ⚪ Not started | — |
 | Docker | ⚪ Not started | — |
@@ -52,12 +58,8 @@
 | PCA | ⚪ Not started | — |
 | Interview | ⚪ Not started | — |
 
----
-
-## 🔄 How to update this page
-
-When a new topic starts:
-1. Create the folder in the vault named after the topic
-2. Change the `**Name** — *coming soon*` line into a link `**[[Folder/first-page|Name]]**`
-3. Update the status in the Progress table (🟢 In progress / 🟡 Draft / ✅ Done)
-4. Push to GitHub — the website updates automatically
+## How to add a topic
+1. Create the topic page in AFFiNE and link it from the roadmap above (a page link, not inside the table, so it shows in the sidebar).
+1. Add the page to `affine-map.json` in the GitHub repo (doc id → file path, one folder per topic).
+1. Update the Progress table (🟢 In progress / 🟡 Draft / ✅ Done).
+1. Run `scripts/sync_from_affine.py --push` to mirror AFFiNE to GitHub; the website rebuilds automatically.

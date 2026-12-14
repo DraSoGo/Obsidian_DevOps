@@ -1,0 +1,20 @@
+{
+  "workspaceId": "2f573a9c-d527-432d-846a-50aed80a10e9",
+  "pages": [
+    {"docId": "S5a2zg6kYd", "title": "DevOps", "path": "Index.md"},
+    {"docId": "ZCX64MMrLI", "title": "Basic Knowledge", "path": "Basic_knowledge/index.md"},
+    {"docId": "SKIys97zfi", "title": "Introduction", "path": "Basic_knowledge/introduction.md"},
+    {"docId": "iQoUioagp1", "title": "Home Server Runbook", "path": "Basic_knowledge/server_nas_command.md", "private": true},
+    {"docId": "RRrKsxf2re", "title": "Linux Basics", "path": "Basic_knowledge/linux-basics.md"},
+    {"docId": "TnPe1dpWPk", "title": "Networking Basics", "path": "Basic_knowledge/networking-basics.md"},
+    {"docId": "uGNNVm-JTY", "title": "Applications Basics", "path": "Basic_knowledge/applications-basics.md"},
+    {"docId": "_C7MUUOGim", "title": "Source Control Management (SCM)", "path": "Basic_knowledge/source-control-management.md"},
+    {"docId": "yJVOoja0q2", "title": "Web Server", "path": "Basic_knowledge/web-server.md"},
+    {"docId": "8P24Iuosos", "title": "Database Basics", "path": "Basic_knowledge/database-basics.md"},
+    {"docId": "EpGMRoQMBe", "title": "Security", "path": "Basic_knowledge/security.md"},
+    {"docId": "NJEoCApfhA", "title": "General Prerequisites", "path": "Basic_knowledge/general-prerequisites.md"},
+    {"docId": "6mYdRlstZl", "title": "2 Tier Applications", "path": "Basic_knowledge/2-tier-applications.md"},
+    {"docId": "bfeC7tjTn-", "title": "Lab Setup", "path": "Basic_knowledge/lab-setup.md"},
+    {"docId": "XVurUxnHTq7Kibm3sz9jH", "title": "Docker", "path": "Docker/index.md", "placeholder": true}
+  ]
+}
